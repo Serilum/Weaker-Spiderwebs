@@ -1,7 +1,7 @@
 package com.serilum.weakerspiderwebs;
 
-import com.natamus.collective.check.RegisterMod;
-import com.natamus.collective.check.ShouldLoadCheck;
+import com.serilum.collective.check.RegisterMod;
+import com.serilum.collective.check.ShouldLoadCheck;
 import com.serilum.weakerspiderwebs.forge.config.IntegrateForgeConfig;
 import com.serilum.weakerspiderwebs.forge.events.ForgeWebEvent;
 import com.serilum.weakerspiderwebs.util.Reference;

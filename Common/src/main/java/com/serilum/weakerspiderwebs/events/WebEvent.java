@@ -1,6 +1,6 @@
 package com.serilum.weakerspiderwebs.events;
 
-import com.natamus.collective.functions.TaskFunctions;
+import com.serilum.collective.functions.TaskFunctions;
 import com.serilum.weakerspiderwebs.config.ConfigHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
