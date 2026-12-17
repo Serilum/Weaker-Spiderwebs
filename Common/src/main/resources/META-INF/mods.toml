@@ -6,7 +6,7 @@ logoFile="icon.png"
 
 [[mods]]
 modId="weakerspiderwebs"
-version="4.0"
+version="4.1"
 displayName="Weaker Spiderwebs"
 displayURL="https://serilum.com/mod/weaker-spiderwebs"
 authors="Serilum"
@@ -14,7 +14,7 @@ description='''Breaks spider webs/cobwebs with a configurable delay when walking
 '''
 credits='''Thank you very much to my Membership sponsors for supporting the development of this mod:  
 
-Andrean Olgo, AnyankaT, aternosorg, Cherriesaurus, Linda Jansen, MWS, Tyler Behl   
+aternosorg, Cherriesaurus, Linda Jansen, losivart, MWS, Tyler Behl   
 
 If you would like to contribute too, check out https://serilum.com/donate Appreciate it! <3   
 '''
@@ -23,7 +23,7 @@ If you would like to contribute too, check out https://serilum.com/donate Apprec
     modId="collective"
     type="required"
     mandatory=true
-    versionRange="[8.40,)"
+    versionRange="[9.2,)"
     ordering="NONE"
     side="BOTH"
 
