@@ -6,58 +6,67 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.block.WebBlock;
-import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.AABB;
 
 import java.util.*;
 
 public class WebEvent {
-	private static final Map<String, List<BlockPos>> todestroy = new HashMap<String, List<BlockPos>>();
-	
-	public static void onPlayerTick(ServerLevel world, ServerPlayer player) {
+	private static final Map<String, List<BlockPos>> toDestroy = new HashMap<>();
+
+	public static void onPlayerTick(ServerLevel serverLevel, ServerPlayer player) {
 		if (player.isSpectator()) {
 			return;
 		}
 
-		String playername = player.getName().getString();
-		
-		if (todestroy.get(playername) == null) {
-			todestroy.put(playername, new ArrayList<BlockPos>());
+		String playerName = player.getName().getString();
+
+		if (toDestroy.get(playerName) == null) {
+			toDestroy.put(playerName, new ArrayList<>());
 		}
-		else if (todestroy.get(playername).size() > 0) {
-			List<BlockPos> tdcopy = Collections.unmodifiableList(todestroy.get(playername));
-			todestroy.put(playername, new ArrayList<BlockPos>());
-			for (BlockPos td : tdcopy) {
+		else if (toDestroy.get(playerName).size() > 0) {
+			List<BlockPos> toDestroyCopy = Collections.unmodifiableList(toDestroy.get(playerName));
+			toDestroy.put(playerName, new ArrayList<>());
+			for (BlockPos webPos : toDestroyCopy) {
+				if (!(serverLevel.getBlockState(webPos).getBlock() instanceof WebBlock)) {
+					continue;
+				}
+
 				try {
-					world.destroyBlock(td, true);
+					serverLevel.destroyBlock(webPos, true);
 				}
 				catch (NullPointerException ignored) { }
 			}
 		}
-		
+
 		if (player.tickCount % 5 != 0) {
 			return;
 		}
-		
-		Vec3 pvec = player.position();
-		int ypos = (int)Math.ceil(pvec.y);
-		BlockPos pos = BlockPos.containing(pvec.x, ypos, pvec.z);
-		
-		if (world.getBlockState(pos.below()).getBlock() instanceof WebBlock || world.getBlockState(pos).getBlock() instanceof WebBlock || world.getBlockState(pos.above()).getBlock() instanceof WebBlock) {
-			TaskFunctions.enqueueCollectiveTask(world.getServer(), () -> {
-				BlockPos nowpos = player.blockPosition().immutable();
-				if (pos.getX() != nowpos.getX() || pos.getZ() != nowpos.getZ()) {
-					return;
-				}
-				if (world.getBlockState(pos.below()).getBlock() instanceof WebBlock) {
-					todestroy.get(playername).add(pos.below().immutable());
-				}
-				if (world.getBlockState(pos).getBlock() instanceof WebBlock) {
-					todestroy.get(playername).add(pos.immutable());
-				}
-				if (world.getBlockState(pos.above()).getBlock() instanceof WebBlock) {
-					todestroy.get(playername).add(pos.above().immutable());
-				}
-			}, (ConfigHandler.breakSpiderwebDelay/1000)*20);
+
+		AABB playerBox = player.getBoundingBox();
+		BlockPos minPos = BlockPos.containing(playerBox.minX, playerBox.minY, playerBox.minZ);
+		BlockPos maxPos = BlockPos.containing(playerBox.maxX, playerBox.maxY, playerBox.maxZ);
+		List<BlockPos> webPositions = new ArrayList<>();
+
+		for (BlockPos pos : BlockPos.betweenClosed(minPos, maxPos)) {
+			if (serverLevel.getBlockState(pos).getBlock() instanceof WebBlock) {
+				webPositions.add(pos.immutable());
+			}
 		}
+
+		if (webPositions.isEmpty()) {
+			return;
+		}
+
+		TaskFunctions.enqueueCollectiveServerTask(serverLevel.getServer(), () -> {
+			for (BlockPos webPos : webPositions) {
+				if (!(serverLevel.getBlockState(webPos).getBlock() instanceof WebBlock)) {
+					continue;
+				}
+
+				if (player.getBoundingBox().intersects(new AABB(webPos))) {
+					toDestroy.get(playerName).add(webPos);
+				}
+			}
+		}, (ConfigHandler.breakSpiderwebDelay*20)/1000);
 	}
 }
